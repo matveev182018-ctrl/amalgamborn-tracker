@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080e16">
+  <title>Дневник разработки</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="icons.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <div class="landscape" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><img src="mark.svg" width="54" height="60" alt=""><div>
+      <h1 id="brand"></h1><span>Дневник разработки</span>
+    </div></div>
+    <div class="sync">
+      <span id="stamp" role="status">Загрузка данных…</span>
+      <button id="reload" aria-label="Обновить данные" title="Обновить данные" data-icon="refresh"></button>
+    </div>
+  </header>
+  <noscript>Включите JavaScript для просмотра трекера.</noscript>
+  <main hidden>
+    <aside class="panel left">
+      <section class="overall">
+        <h2>Игра готова на</h2>
+        <strong id="percent"></strong>
+        <progress id="total" aria-label="Общая готовность"></progress>
+        <div id="remaining"></div>
+      </section>
+      <section class="collection">
+        <h2>Состав<span id="count"></span></h2>
+        <div id="lineup"></div>
+      </section>
+      <section>
+        <h2>Сделано для игры</h2>
+        <div id="areas"></div>
+      </section>
+    </aside>
+    <section class="altar">
+      <h2><span>Алтарь слияния</span></h2>
+      <div id="wheel" aria-label="Формы монстров" role="group"></div>
+      <div id="tooltip" role="tooltip" hidden></div>
+      <div class="embers" aria-hidden="true"></div>
+      <div class="hint"><span data-icon="pointer"></span>Выберите форму</div>
+    </section>
+    <aside class="panel right">
+      <section>
+        <h2><span data-icon="hammer"></span>Сейчас делают</h2>
+        <div id="active"></div>
+      </section>
+      <section>
+        <h2><span data-icon="box"></span>Едет в игру</h2>
+        <div id="review"></div>
+      </section>
+      <section>
+        <h2><span data-icon="quill"></span>Что произошло</h2>
+        <ol id="events"></ol>
+      </section>
+    </aside>
+  </main>
+  <footer hidden>
+    <button data-modal="idea"><span data-icon="book"></span>Замысел</button>
+    <span class="jewel" aria-hidden="true"></span>
+    <button data-modal="roadmap"><span data-icon="map"></span>Дорожная карта</button>
+    <span class="jewel" aria-hidden="true"></span>
+    <button data-modal="launcher"><span data-icon="box"></span>Лаунчер</button>
+  </footer>
+  <dialog aria-labelledby="modal-title">
+    <div class="dialog-head">
+      <h2 id="modal-title"></h2>
+      <button data-icon="close" aria-label="Закрыть" id="close"></button>
+    </div>
+    <div id="content"></div>
+  </dialog>
+</body>
+</html>
