@@ -21,6 +21,7 @@
       <button id="reload" aria-label="Обновить данные" title="Обновить данные" data-icon="refresh"></button>
     </div>
   </header>
+  <nav id="stages" aria-label="Прогресс по этапам" hidden></nav>
   <noscript>Включите JavaScript для просмотра трекера.</noscript>
   <main hidden>
     <aside class="panel left">
@@ -29,6 +30,10 @@
         <strong id="percent"></strong>
         <progress id="total" aria-label="Общая готовность"></progress>
         <div id="remaining"></div>
+        <div class="history">
+          <div id="daily"></div>
+          <button id="trend" data-modal="history" aria-label="Открыть историю выполненных задач"></button>
+        </div>
       </section>
       <section class="collection">
         <h2>Состав<span id="count"></span></h2>
@@ -47,6 +52,7 @@
       <div class="hint"><span data-icon="pointer"></span>Выберите форму</div>
     </section>
     <aside class="panel right">
+      <section class="delivery" id="delivery" hidden></section>
       <section>
         <h2><span data-icon="hammer"></span>Сейчас делают</h2>
         <div id="active"></div>

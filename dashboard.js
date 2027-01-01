@@ -34,8 +34,64 @@ function model(data) {
   return { ...data, tasks, forms };
 }
 
+const moscowDay = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Moscow", year: "numeric", month: "2-digit", day: "2-digit"
+});
+
+function milestones(data) {
+  const seen = new Set();
+  const done = new Set(data.tasks.filter(t => t.status === "done").map(t => t.id));
+  return data.events.filter(event => {
+    if (!done.has(event.task) || seen.has(event.task) || event.status !== "done") return false;
+    seen.add(event.task);
+    return true;
+  }).reverse();
+}
+
+function drawHistory(data) {
+  const items = milestones(data);
+  const today = moscowDay.format(new Date());
+  const gain = items.filter(e => moscowDay.format(new Date(e.at)) === today).length;
+  $("#daily").innerHTML = 'Завершено сегодня <b>+' + gain + '</b>';
+  const trend = $("#trend");
+  trend.hidden = !items.length;
+  if (!items.length) return;
+  const first = Date.parse(items[0].at);
+  const span = Math.max(1, Date.parse(items.at(-1).at) - first);
+  const path = items.map((event, index) => {
+    const x = span === 1 ? 292 : 8 + 284 * (Date.parse(event.at) - first) / span;
+    return "H" + x.toFixed(1) + "V" + (54 - 46 * (index + 1) / items.length).toFixed(1);
+  }).join("");
+  trend.innerHTML = `<svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="coal" x2="0" y2="1"><stop stop-color="#ffa834" stop-opacity=".42"/><stop offset="1" stop-color="#f9a63a" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 12H300 M0 33H300 M0 54H300" stroke="#aabdce30" stroke-dasharray="3 5"/>
+    <path d="M1 54${path}V60H1Z" fill="url(#coal)"/>
+    <path d="M1 54${path}" stroke="#ffc073" stroke-width="2" fill="none"/>
+    <circle cx="292" cy="8" r="4" fill="#ffe5aa"/></svg>
+    <span>История работы</span><b>${items.length} из ${data.tasks.length}  ›</b>`;
+}
+
+function drawStages(data) {
+  const node = $("#stages");
+  node.innerHTML = data.phases.map(p => {
+    const count = completed(p.tasks);
+    const active = p.tasks.some(t => t.status === "active" || t.status === "review");
+    const state = count === p.tasks.length ? "finished" : active ? "working" : "";
+    const label = esc(p.id + " · " + p.name + " · " + count + " из " + p.tasks.length);
+    return `<button data-modal="roadmap" data-phase="${esc(p.id)}" class="${state}" aria-label="${label}" title="${label}">
+      <b>${esc(p.id)}</b><span>${count}/${p.tasks.length}</span>
+      <i style="--value:${100 * count / p.tasks.length}%"></i></button>`;
+  }).join("");
+  node.hidden = false;
+  const delivery = $("#delivery");
+  delivery.hidden = !data.build;
+  if (data.build) delivery.innerHTML = `<button data-modal="launcher"><em>В лаунчере</em><b>${esc(data.build.version)}  ›</b></button><p>${esc(data.build.title)}</p>`;
+}
+
 function render(data) {
   hideTip();
+  drawStages(data);
+  drawHistory(data);
   const { tasks, forms, statuses } = data;
   const list = [...forms.values()];
   document.title = data.title + " · Дневник разработки";
@@ -80,6 +136,13 @@ function render(data) {
 }
 
 function fillModal(kind, phaseId) {
+  if (kind === "history") {
+    $("#modal-title").textContent = "История работы";
+    const items = milestones(current);
+    $("#content").innerHTML = items.map((e, i) => `<article class="milestone"><time>${formatDate.format(new Date(e.at))} · ${esc(e.task)}</time>
+      <strong>${i+1} / ${current.tasks.length}</strong><p>${esc(e.text)}</p></article>`).reverse().join("");
+    return;
+  }
   if (kind === "launcher") {
     $("#modal-title").textContent = "Лаунчер для Windows";
     const url = "https://github.com/" + current.repository.split("/").map(encodeURIComponent).join("/");
@@ -169,6 +232,7 @@ async function refresh() {
       source = json;
       if (dialog.open) fillModal(openModal);
     }
+    drawHistory(current);
     $("#stamp").textContent = "Обновлено " + formatDate.format(new Date(current.updatedAt)) + " мск";
     $("#stamp").classList.remove("error");
   } catch (error) {
