@@ -128,9 +128,16 @@ function showPhoto() {
     <div class="gallery-controls"><button data-move="-1">‹ Назад</button><span>${shot+1} / ${all.length}</span><button data-move="1">Далее ›</button></div>`;
 }
 
+function drawHighlights(data) {
+  $("#headlines").innerHTML = '<h2><button data-modal="highlights">Крупные изменения　›</button></h2>' +
+    data.highlights.slice(0,3).map((item,i) =>
+      `<button class="headline" data-modal="highlights" data-post="${i}"><img src="${esc(item.image)}" alt=""><span><em>${esc(item.version)}</em>${esc(item.title)}</span></button>`).join("");
+}
+
 function render(data) {
   hideTip();
   drawStages(data);
+  drawHighlights(data);
   drawHistory(data);
   const { tasks, forms, statuses } = data;
   const list = [...forms.values()];
@@ -169,7 +176,17 @@ function render(data) {
 }
 
 function fillModal(kind, phaseId) {
-  dialog.classList.toggle("photos",kind === "gallery");
+  dialog.classList.toggle("photos",kind === "gallery" || kind === "highlights");
+  if (kind === "highlights") {
+    $("#modal-title").textContent = "Крупные изменения";
+    $("#content").innerHTML = current.highlights.map((item,i) =>
+      `<article class="release" id="post-${i}">
+        <img src="${esc(item.image)}" alt="${esc(item.title)}">
+        <div><em>${esc(item.version)}</em><h3>${esc(item.title)}</h3>
+        <p>${esc(item.summary)}</p><strong>Что проверить</strong><p>${esc(item.try)}</p></div>
+      </article>`).join("");
+    return;
+  }
   if (kind === "gallery") { showPhoto(); return; }
   if (kind === "journal" || kind === "today") {
     $("#modal-title").textContent = kind === "today" ? "Сегодня в игре" : "Все события";
@@ -256,6 +273,10 @@ document.addEventListener("click", e => {
     $("#content").innerHTML = "";
     fillModal(openModal, action.dataset.phase);
     dialog.showModal();
+    if (action.dataset.post) {
+      const post = document.getElementById("post-" + action.dataset.post);
+      if (post) dialog.scrollTop = post.offsetTop - $(".dialog-head").offsetHeight;
+    }
     if (action.dataset.phase) document.getElementById(action.dataset.phase)?.scrollIntoView({ block: "nearest" });
   }
   if (e.target === dialog) {

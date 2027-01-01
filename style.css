@@ -421,3 +421,28 @@ dialog.photos {width:min(1060px,95vw);max-height:95svh}
   #events {max-height:280px}
   .right p,.work,#events li {font-size:15px}
 }
+.headline {display:flex;gap:11px;align-items:center;text-align:left;width:100%;padding:4px 0;font-size:14px;line-height:1.3}
+.headline:hover,.right h2 button:hover {color:var(--gold)}
+.headline img {width:70px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--edge)}
+.headline em {display:block;letter-spacing:.07em}
+.release {display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:26px;padding:18px 0;border-bottom:1px solid var(--edge)}
+.release img {width:100%;border:1px solid var(--edge)}
+.release h3 {font-size:25px;line-height:1.15;margin-top:6px}
+.release strong {color:var(--gold);font-weight:500}
+#content .release p {font-size:15px;line-height:1.45;margin:8px 0 10px}
+@media (min-width:981px) {
+  #headlines {display:flex;flex-wrap:wrap;gap:4px 8px}
+  #headlines h2 {width:100%;margin-bottom:0}
+  .headline {width:calc((100% - 16px)/3);display:block}
+  .headline img {width:100%;display:block;margin-bottom:4px}
+  .headline span {display:block;font-size:12px}
+  #changes {padding-block:7px}
+  #changes #gallery {display:none}
+  .panel.right {position:relative}
+  .left section:last-child {margin-top:0}
+  #changes h2 {font-size:14px}
+}
+@media (max-width:760px) {
+  .release {display:block}
+  .release img {margin-bottom:12px}
+}
