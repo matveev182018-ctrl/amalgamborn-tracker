@@ -26,8 +26,7 @@
   <main hidden>
     <aside class="panel left">
       <section class="overall">
-        <h2>Игра готова на</h2>
-        <strong id="percent"></strong>
+        <h2>Игра готова на <strong id="percent"></strong></h2>
         <progress id="total" aria-label="Общая готовность"></progress>
         <div id="remaining"></div>
         <div class="history">
@@ -38,9 +37,13 @@
       <section class="collection">
         <h2>Состав<span id="count"></span></h2>
         <div id="lineup"></div>
+        <div id="queue"></div>
       </section>
       <section>
         <h2>Сделано для игры</h2>
+        <div id="periods" role="group" aria-label="Срок выполнения">
+          <button data-range="0">Сегодня</button><button data-range="1">Вчера</button><button data-range="all" aria-pressed="true">Всё время</button>
+        </div>
         <div id="areas"></div>
       </section>
     </aside>
@@ -61,9 +64,18 @@
         <h2><span data-icon="box"></span>Едет в игру</h2>
         <div id="review"></div>
       </section>
+      <section id="changes">
+        <h2><button data-modal="gallery">Как меняется игра　›</button></h2>
+        <div id="gallery"></div>
+      </section>
+      <section class="today">
+        <h2>Сегодня в игре</h2>
+        <div id="today"></div>
+      </section>
       <section>
         <h2><span data-icon="quill"></span>Что произошло</h2>
         <ol id="events"></ol>
+        <button class="more" data-modal="journal">Все события　›</button>
       </section>
     </aside>
   </main>

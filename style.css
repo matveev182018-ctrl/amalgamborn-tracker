@@ -228,7 +228,7 @@ summary small { float: right; color: var(--muted) }
 .task span { color: var(--muted) }
 @keyframes float { from { opacity: 0 } 30% { opacity: 1 } to { transform: translate(15px,-70px); opacity: 0 } }
 @keyframes spin { to { transform: rotate(360deg) } }
-@keyframes pulse { 50% { opacity: .65; filter: drop-shadow(0 0 8px #ff8e24) } }
+@keyframes pulse { 50% { opacity: .84; color:#f99b4d } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 @media (min-width: 981px) and (max-height: 780px) {
   header { height: 70px }
@@ -341,4 +341,83 @@ summary small { float: right; color: var(--muted) }
   .overall #percent {font-size:60px;margin-bottom:10px}
   .altar {min-height:0}
   #wheel {width:min(90%,54vh)}
+}
+/* The journal sits directly over the sanctuary. Keep the centre clear for the wheel. */
+:root {--side:clamp(266px,24vw,408px);--space:clamp(18px,2.3vw,44px)}
+body {max-width:2160px;background:#080d15}
+.landscape {mask-image:none;background:linear-gradient(90deg,#050b13f7,#07101bdc 22%,transparent 43% 57%,#070f1bdf 78%,#060b12fa),linear-gradient(#0b1220a8,transparent 40%,#09101b29 75%,#080e15ef),url(altar.png) center / cover}
+.landscape::before {display:none}
+.panel {background:transparent;border:0;box-shadow:none;padding:0;min-height:0;align-self:stretch;justify-content:flex-start;text-shadow:0 1px 4px #060a10}
+.panel::before,.panel::after {display:none}
+.panel section {flex:none;padding:clamp(10px,1.8svh,20px) 0}
+.panel h2 {font-family:"Segoe UI",Arial,sans-serif;text-transform:uppercase;font-size:clamp(15px,1.03vw,20px);font-weight:700;letter-spacing:.035em;line-height:1.25}
+.panel .overall h2 {font-size:clamp(17px,1.42vw,28px);letter-spacing:-.02em}
+.overall h2 #percent {font:700 clamp(30px,2.65vw,54px)/1.14 var(--serif);display:inline-block;margin:0 0 10px 3px;vertical-align:baseline}
+#percent small {font-size:.76em}
+#total {margin-bottom:10px}
+#remaining, #daily {font-size:14px}
+#remaining b {font:600 18px "Segoe UI",sans-serif}
+#trend svg {height:39px}
+#trend span,.more {color:#e8c99d}
+#count {font-size:14px;text-transform:none;letter-spacing:0}
+#queue,.legend {display:block;font-size:12px;color:#bdc7cc;line-height:1.4;margin-top:10px}
+#queue b {color:var(--pale)}
+#periods {display:flex;gap:17px;margin:9px 0 15px}
+#periods button,.more {font-size:13px;padding:3px 0;border-bottom:2px solid transparent}
+#periods button[aria-pressed=true],#periods button:hover,.more:hover {color:var(--gold);border-color:currentColor}
+.area {--tone:#ffc461;grid-template-columns:20px auto max-content;gap:6px 8px;margin-top:12px}
+.area:nth-child(2) {--tone:#ff896a}
+.area:nth-child(3) {--tone:#82c7ff}
+.area:nth-child(4) {--tone:#76d6c5}
+.area .glyph,.area b {color:var(--tone)}
+.area b {font-size:18px;font-weight:600}
+.area small {font-size:12px;color:var(--muted);margin-left:5px}
+.segments {grid-column:1/-1;height:10px;background:linear-gradient(to right,var(--tone) var(--fill),#69809638 var(--fill));mask-image:repeating-linear-gradient(to right,black 0 calc(100% / var(--steps) - 2px),transparent calc(100% / var(--steps) - 2px) calc(100% / var(--steps)))}
+.right h2 {margin-bottom:8px;gap:9px}
+.right h2 span {width:19px;height:19px}
+.right p, .work, #events li {font-size:clamp(13px,.9vw,16px);line-height:1.4}
+.right .delivery {padding-top:14px}
+.delivery p {color:#d7e5ed;margin-bottom:0}
+.work {display:block;border-left:2px solid var(--gold);padding:2px 0 2px 10px;text-align:left;width:100%;margin:7px 0}
+.work:hover {color:var(--gold)}
+#active,#review {max-height:125px}
+#events {max-height:clamp(105px,16svh,222px)}
+#events li {padding:0 0 13px 13px}
+#events time {font-size:11px;color:var(--gold);margin-bottom:2px}
+#gallery {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#gallery img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#gallery button {border:1px solid var(--edge)}
+#gallery button:hover {border-color:var(--gold)}
+dialog.photos {width:min(1060px,95vw);max-height:95svh}
+.capture {display:block;width:100%;max-height:65svh;object-fit:contain}
+.gallery-controls {display:flex;justify-content:space-between;align-items:center;color:var(--gold)}
+.gallery-controls button {padding:8px 14px;border:1px solid var(--edge)}
+@media(min-width:981px) {
+  .left section:last-child {margin-top:auto}
+  .right section {padding-block:clamp(7px,.95svh,15px)}
+  .right h2 {margin-bottom:5px}
+  .right #events {max-height:clamp(92px,calc(100svh - 800px),220px)}
+  #active, #review {max-height:102px}
+  .panel.left section {padding-block:12px}
+  .work {margin:4px 0}
+  .right .delivery {padding-top:9px}
+  .more {padding:1px 0}
+  .altar {align-self:center}
+  #wheel {width:min(87%,53svh,690px)}
+  .panel.left {padding-right:10px}
+  .panel.right {padding-left:10px}
+}
+@media(max-width:980px){
+  .landscape {background:linear-gradient(#09111d55,transparent 60%,#080d15),url(altar.png) center / cover}
+  .panel section {padding-block:16px}
+}
+@media(max-width:680px){
+  .panel .overall h2 {font-size:18px}
+  .overall h2 #percent {font-size:32px}
+  .panel .overall {text-align:left}
+  .landscape {top:353px}
+  .panel section:not(.overall) {padding:18px 4px}
+  .right {padding:0 5px}
+  #events {max-height:280px}
+  .right p,.work,#events li {font-size:15px}
 }

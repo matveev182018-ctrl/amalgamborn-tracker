@@ -88,6 +88,46 @@ function drawStages(data) {
   if (data.build) delivery.innerHTML = `<button data-modal="launcher"><em>В лаунчере</em><b>${esc(data.build.version)}  ›</b></button><p>${esc(data.build.title)}</p>`;
 }
 
+let range = "all", shot = 0;
+
+function when(iso) {
+  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60000);
+  if (minutes < 0 || minutes >= 1440) return formatDate.format(new Date(iso));
+  return minutes === 0 ? "только что" : minutes < 60 ? minutes + " мин назад" : Math.floor(minutes / 60) + " ч назад";
+}
+
+function drawWork(data) {
+  const done = milestones(data);
+  const day = offset => moscowDay.format(new Date(Date.now() - offset * 86400000));
+  const today = done.filter(e => moscowDay.format(new Date(e.at)) === day(0)).reverse();
+  $("#today").innerHTML = today.length
+    ? `<p>${esc(today[0].text)}</p><button class="more" data-modal="today">Все за день · ${today.length}　›</button>`
+    : '<p class="empty">Пока нет завершённых задач</p>';
+  const selected = new Set(done.filter(e => range === "all" || moscowDay.format(new Date(e.at)) === day(Number(range))).map(e => e.task));
+  document.querySelectorAll("[data-range]").forEach(b => b.setAttribute("aria-pressed", b.dataset.range === range));
+  $("#areas").innerHTML = data.areas.map((name,i) => {
+    const group = data.tasks.filter(t => t.area === name);
+    const n = group.filter(t => selected.has(t.id)).length;
+    const value = range === "all" ? Math.round(100*n/group.length) : Math.round(100*n/(selected.size || 1));
+    return `<div class="area">${glyph(["code","swords","box","sound"][i])}
+      <span>${esc(name)} <small>${n}${range === "all" ? " / " + group.length : ""}</small></span>
+      <b>${value}%</b><div class="segments" style="--fill:${value}%;--steps:${range === "all" ? group.length : (selected.size||1)}"></div></div>`;
+  }).join("") + `<small class="legend">${range === "all" ? "Выполнено от плана по каждому направлению" : "Доля выполненных задач за день · всего " + selected.size}</small>`;
+  $("#queue").innerHTML = ["active","review","planned"].map(key => esc(key === "planned" ? "Впереди" : data.statuses[key]) +
+    " <b>" + data.tasks.filter(t => t.status === key).length + "</b>").join(" · ");
+  $("#gallery").innerHTML = data.gallery.slice(0,3).map((photo,i) =>
+    `<button data-modal="gallery" data-photo="${i}" aria-label="${esc(photo.title)}"><img src="${esc(photo.image)}" alt=""></button>`).join("");
+}
+
+function showPhoto() {
+  const all = current.gallery;
+  shot = (shot + all.length) % all.length;
+  const photo = all[shot];
+  $("#modal-title").textContent = photo.title;
+  $("#content").innerHTML = `<img class="capture" src="${esc(photo.image)}" alt="${esc(photo.title)}"><p>${esc(photo.caption)}</p>
+    <div class="gallery-controls"><button data-move="-1">‹ Назад</button><span>${shot+1} / ${all.length}</span><button data-move="1">Далее ›</button></div>`;
+}
+
 function render(data) {
   hideTip();
   drawStages(data);
@@ -101,14 +141,7 @@ function render(data) {
   $("#total").value = completed(tasks);
   $("#remaining").innerHTML = 'Осталось задач <b>' + (tasks.length - completed(tasks)) + '</b>';
   $("#count").textContent = ": сделано " + completed(list) + " из " + list.length;
-  $("#areas").innerHTML = data.areas.map((name, i) => {
-    const group = tasks.filter(t => t.area === name);
-    return `<div class="area" title="${completed(group)} из ${group.length}">
-      ${glyph(["code", "swords", "box", "sound"][i])}
-      <span>${esc(name)}</span><b>${percent(group, 0)} %</b>
-      <progress max="${group.length}" value="${completed(group)}" aria-label="${esc(name)}"></progress></div>`;
-  }).join("");
-
+  drawWork(data);
   const indexes = { F: 0, H: 0, U: 0 };
   const slot = (f, isWheel) => {
     const [x, y] = isWheel ? orbit(indexes[f.kind]++, list.filter(a => a.kind === f.kind).length,
@@ -126,16 +159,24 @@ function render(data) {
     const next = status === "active" && tasks.find(t => t.status === "planned");
     const message = status === "active" ? "Нет активных задач" : "Нет задач на проверке";
     $("#" + status).innerHTML = group.length
-      ? group.map(t => `<p><em>${esc(t.id)}</em> ${esc(t.name)}</p>`).join("")
+      ? group.map(t => `<button class="work" data-modal="roadmap" data-phase="${esc(t.id.split(".")[0])}"><em>${esc(t.id)}</em> ${esc(t.name)}</button>`).join("")
       : `<p class="empty">${message}</p>` + (next ? `<button class="next" data-modal="roadmap" data-phase="${esc(next.id.split(".")[0])}"><em>Далее · ${esc(next.id)} <span>›</span></em>${esc(next.name)}</button>` : "");
   }
-  $("#events").innerHTML = data.events.slice(0, 12).map(event =>
-    `<li><time>${formatDate.format(new Date(event.at))}${event.task ? " · " + esc(event.task) : ""}</time>${esc(event.text)}</li>`
+  $("#events").innerHTML = data.events.slice(0, 5).map(event =>
+    `<li><time>${when(event.at)}${event.task ? " · " + esc(event.task) : ""}</time>${esc(event.text)}</li>`
   ).join("") || '<li>Пока нет событий</li>';
   $("main").hidden = $("footer").hidden = false;
 }
 
 function fillModal(kind, phaseId) {
+  dialog.classList.toggle("photos",kind === "gallery");
+  if (kind === "gallery") { showPhoto(); return; }
+  if (kind === "journal" || kind === "today") {
+    $("#modal-title").textContent = kind === "today" ? "Сегодня в игре" : "Все события";
+    const entries = kind === "today" ? milestones(current).filter(e => moscowDay.format(new Date(e.at)) === moscowDay.format(new Date())).reverse() : current.events;
+    $("#content").innerHTML = entries.map(e => `<article class="milestone"><time>${formatDate.format(new Date(e.at))} · ${esc(e.task || "Выпуск")}</time><p>${esc(e.text)}</p></article>`).join("");
+    return;
+  }
   if (kind === "history") {
     $("#modal-title").textContent = "История работы";
     const items = milestones(current);
@@ -199,9 +240,19 @@ document.addEventListener("click", e => {
     showTip(button);
     pinned = button;
   } else hideTip();
+  const period = e.target.closest("[data-range]");
+  if (period && current) { range = period.dataset.range; drawWork(current); return; }
+  const move = e.target.closest("[data-move]");
+  if (move) {
+    shot += Number(move.dataset.move);
+    showPhoto();
+    $("#content button[data-move='" + move.dataset.move + "']").focus();
+    return;
+  }
   const action = e.target.closest("[data-modal]");
   if (action) {
     openModal = action.dataset.modal;
+    shot = Number(action.dataset.photo || 0);
     $("#content").innerHTML = "";
     fillModal(openModal, action.dataset.phase);
     dialog.showModal();
@@ -233,7 +284,8 @@ async function refresh() {
       if (dialog.open) fillModal(openModal);
     }
     drawHistory(current);
-    $("#stamp").textContent = "Обновлено " + formatDate.format(new Date(current.updatedAt)) + " мск";
+    drawWork(current);
+    $("#stamp").textContent = "Обновлено · " + when(current.updatedAt);
     $("#stamp").classList.remove("error");
   } catch (error) {
     console.error(error);
